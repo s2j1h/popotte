@@ -52,7 +52,7 @@ python3 -m venv .venv
 .venv/bin/python wsgi.py
 ```
 
-L'application écoute sur http://127.0.0.1:8000. Au premier lancement, la base est créée
+L'application écoute sur http://127.0.0.1:7000. Au premier lancement, la base est créée
 et pré-remplie avec un référentiel d'ingrédients courants et trois recettes d'exemple.
 
 ## Déploiement Docker
@@ -61,7 +61,7 @@ et pré-remplie avec un référentiel d'ingrédients courants et trois recettes 
 docker compose up -d --build
 ```
 
-Un seul service, exposé sur le port 8000, avec un volume `popotte-data` monté sur `/data`
+Un seul service, exposé sur le port 7000, avec un volume `popotte-data` monté sur `/data`
 (base SQLite + photos). À raccorder ensuite dans Nginx Proxy Manager vers
 `recettes.lehavre.igny`.
 
