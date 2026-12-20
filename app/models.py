@@ -9,7 +9,8 @@ from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Te
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
-from .units import canonical_unit, strip_accents
+from .steps import normalize_tokens
+from .units import canonical_unit
 
 # Rayons de magasin : identifiant, libellé, couleur de la charte (design-UI.md §3).
 CATEGORIES: list[tuple[str, str, str]] = [
@@ -31,19 +32,10 @@ def ingredient_slug(name: str) -> str:
     """Clé de dédoublonnage du référentiel : 'Œufs', 'oeuf', 'OEUF' -> 'oeuf'.
 
     Évite les doublons du type "œuf" / "oeufs" dans le référentiel partagé.
+    Même normalisation que la détection des ingrédients dans les étapes
+    (cf. app/steps.py), pour que les deux restent cohérentes.
     """
-    value = name.strip().lower().replace("œ", "oe").replace("æ", "ae")
-    value = strip_accents(value)
-    value = re.sub(r"[^a-z0-9]+", " ", value).strip()
-    words = []
-    for word in value.split():
-        # dépluralisation minimale, suffisante pour du vocabulaire de cuisine
-        if len(word) > 3 and word.endswith("aux"):
-            word = word[:-3] + "al"
-        elif len(word) > 3 and word.endswith(("s", "x")):
-            word = word[:-1]
-        words.append(word)
-    return " ".join(words)
+    return " ".join(normalize_tokens(name))
 
 
 class Recipe(Base):

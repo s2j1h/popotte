@@ -1,8 +1,14 @@
-{# Mode cuisine : une étape à la fois, rien d'autre à l'écran #}
+{# Mode cuisine : une étape à la fois, rien d'autre à l'écran.
+   L'étape 0 est la mise en place ; les suivantes rappellent sous le texte les
+   quantités des ingrédients qu'elles mentionnent pour la première fois. #}
 <div id="cook-screen" class="cook-screen flex flex-col">
   <div class="flex items-center justify-between px-6 pt-6 sm:px-10">
     <span class="text-sm tracking-wide" style="color: rgba(239, 234, 224, 0.6)">
-      Étape {{ step }} / {{ steps | length }}
+      {% if step == 0 %}
+        Mise en place · {{ servings }} portion{{ 's' if servings > 1 }}
+      {% else %}
+        Étape {{ step }} / {{ steps | length }}
+      {% endif %}
     </span>
     <a
       href="{{ url_for('recipes.detail', recipe_id=recipe.id, servings=servings) }}"
@@ -13,8 +19,38 @@
     >
   </div>
 
-  <div class="flex flex-1 items-center px-6 py-8 sm:px-10">
-    <p class="cook-text">{{ steps[step - 1] }}</p>
+  <div class="flex flex-1 flex-col justify-center px-6 py-8 sm:px-10">
+    {% if step == 0 %}
+      <p class="cook-text mb-6">Mise en place</p>
+      {% if recipe.items %}
+        <ul class="cook-mise">
+          {% for item in recipe.items %}
+            <li>
+              <span class="cook-mise-name">{{ item.ingredient.name }}</span>
+              <span class="cook-mise-qty"
+                >{{ (item.quantity * ratio if item.quantity is not none else none) | scaled_amount(item.unit) }}</span
+              >
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="cook-reminder-name">Aucun ingrédient saisi pour cette recette.</p>
+      {% endif %}
+    {% else %}
+      <p class="cook-text">{{ steps[step - 1] }}</p>
+      {% if step_items %}
+        <div class="cook-reminder">
+          {% for item in step_items %}
+            <span class="cook-reminder-item">
+              <span class="cook-reminder-name">{{ item.ingredient.name }}</span>
+              <span class="cook-reminder-qty"
+                >{{ (item.quantity * ratio if item.quantity is not none else none) | scaled_amount(item.unit) }}</span
+              >
+            </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
   </div>
 
   <div class="flex items-center justify-between gap-4 px-6 pb-10 sm:px-10">
@@ -23,14 +59,14 @@
       hx-get="{{ url_for('recipes.cook', recipe_id=recipe.id, step=step - 1, servings=servings) }}"
       hx-target="#cook-screen"
       hx-swap="outerHTML"
-      {{ 'disabled' if step <= 1 }}
-      aria-label="Étape précédente"
+      {{ 'disabled' if step <= 0 }}
+      aria-label="{{ 'Mise en place' if step == 1 else 'Étape précédente' }}"
     >
       ←
     </button>
 
     <div class="flex flex-1 justify-center gap-2">
-      {% for index in range(1, (steps | length) + 1) %}
+      {% for index in range(0, (steps | length) + 1) %}
         <span
           class="h-2 rounded-full transition-all"
           style="width: {{ '2.5rem' if index == step else '0.5rem' }}; background-color: {{ 'var(--pop-apricot)' if index == step else 'rgba(239,234,224,0.28)' }}"
@@ -44,7 +80,7 @@
         hx-get="{{ url_for('recipes.cook', recipe_id=recipe.id, step=step + 1, servings=servings) }}"
         hx-target="#cook-screen"
         hx-swap="outerHTML"
-        aria-label="Étape suivante"
+        aria-label="{{ 'Commencer' if step == 0 else 'Étape suivante' }}"
       >
         →
       </button>

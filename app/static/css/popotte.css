@@ -199,6 +199,52 @@ textarea {
   max-width: 26ch;
   font-size: clamp(1.9rem, 5.2vw, 3.6rem);
 }
+/* Mise en place (étape 0) : la liste complète, lisible à distance */
+.cook-mise {
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 2.4vw, 1.6rem);
+}
+.cook-mise li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(239, 234, 224, 0.14);
+}
+.cook-mise-name {
+  color: rgba(239, 234, 224, 0.72);
+}
+.cook-mise-qty {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Rappel des quantités sous une étape : du contenu, pas une barre d'outils.
+   Chaque ingrédient n'y figure qu'à sa première mention (cf. app/steps.py). */
+.cook-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  max-width: 46ch;
+  border-top: 1px solid rgba(239, 234, 224, 0.18);
+  font-size: clamp(1rem, 2.1vw, 1.4rem);
+}
+.cook-reminder-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.cook-reminder-name {
+  color: rgba(239, 234, 224, 0.6);
+}
+.cook-reminder-qty {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .cook-round {
   width: 4.5rem;
   height: 4.5rem;

@@ -36,12 +36,31 @@ def test_fiche_recette_et_ajustement_des_portions(client, app):
     assert "500 g" in fragment.get_data(as_text=True)
 
 
-def test_mode_cuisine_etape_par_etape(client, app):
+def test_mode_cuisine_souvre_sur_la_mise_en_place(client, app):
     recipe = db.scalar(select(Recipe).where(Recipe.title == "Omelette aux champignons"))
     body = client.get(f"/recipes/{recipe.id}/cuisine").get_data(as_text=True)
-    assert "Étape 1 /" in body
+    assert "Mise en place" in body
+    assert "champignon de Paris" in body and "250 g" in body
     assert "cook-screen" in body
     assert "pop-bottom-nav" not in body  # plein écran : aucune navigation
+
+
+def test_mode_cuisine_etape_par_etape(client, app):
+    recipe = db.scalar(select(Recipe).where(Recipe.title == "Omelette aux champignons"))
+    body = client.get(f"/recipes/{recipe.id}/cuisine?step=2", headers=HX).get_data(as_text=True)
+    assert "Étape 2 /" in body
+    # l'étape parle de l'huile d'olive : sa quantité est rappelée sous le texte
+    assert "cook-reminder" in body
+    assert "1 c. à soupe" in body
+
+
+def test_les_quantites_rappelees_suivent_les_portions(client, app):
+    """8 portions au lieu de 4 : le rappel de l'étape double lui aussi."""
+    recipe = db.scalar(select(Recipe).where(Recipe.title == "Omelette aux champignons"))
+    body = client.get(
+        f"/recipes/{recipe.id}/cuisine?step=2&servings=8", headers=HX
+    ).get_data(as_text=True)
+    assert "2 c. à soupe" in body
 
 
 def test_creation_puis_suppression_dune_recette(client, app):

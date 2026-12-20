@@ -21,6 +21,7 @@ from ..db import db
 from ..models import DEFAULT_CATEGORY, Ingredient, Recipe, RecipeIngredient, ingredient_slug
 from ..photos import delete_photo, save_photo
 from ..seed import get_or_create_ingredient
+from ..steps import ingredients_by_step
 from ..units import canonical_unit, format_quantity, parse_quantity
 from . import selection as sel
 
@@ -89,7 +90,9 @@ def cook(recipe_id: int):
     """Mode cuisine : plein écran, une étape à la fois."""
     recipe = _get_recipe(recipe_id)
     steps = recipe.steps or ["Aucune instruction saisie pour cette recette."]
-    step = max(1, min(len(steps), request.args.get("step", type=int) or 1))
+    # L'étape 0 est la mise en place : tous les ingrédients avant de commencer.
+    requested = request.args.get("step", type=int)
+    step = 0 if requested is None else max(0, min(len(steps), requested))
     servings = max(1, min(50, request.args.get("servings", type=int) or recipe.servings))
     context = {
         "recipe": recipe,
@@ -97,6 +100,7 @@ def cook(recipe_id: int):
         "step": step,
         "servings": servings,
         "ratio": servings / (recipe.servings or 1),
+        "step_items": ingredients_by_step(steps, recipe.items)[step - 1] if step else [],
     }
     if request.headers.get("HX-Request"):
         return render_template("recipes/_cook_step.html", **context)
